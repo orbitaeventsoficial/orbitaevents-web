@@ -1515,6 +1515,13 @@ Seqüència obligatòria de registre:
 
 ### Canvi #1167 — 2026-12-20 — codex (EN VALIDACIÓ)
 
+- Començat per: codex
+- Treballant per: codex
+- Tancat per: pendent de validació
+- Validació tècnica: node scripts/verify-public-analytics.cjs superat. CI pendent.
+- Validació funcional: consentiment, retirada, seccions, profunditat i passos simulats. Pendent de recepció real a GA4.
+- Validació humana/UX: sense canvis visuals. Pendent de prova al navegador de producció.
+
 **Mesurament de la portada i del configurador amb consentiment.**
 
 - El seguiment comença quan s'accepta l'analítica. La retirada atura els observadors. Les ordres de Google fan servir arguments i la configuració gestiona la visita inicial.
