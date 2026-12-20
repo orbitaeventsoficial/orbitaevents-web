@@ -118,33 +118,7 @@ export async function POST(req: NextRequest) {
       updateNote: `${t.noteNewWebContact}: ${eventLabel}${packName ? ` - ${t.notePack}: ${packName}` : ''}${message ? `\n${t.noteMessage}: ${message}` : ''}`,
       createNote: `${t.noteLeadCreatedVia} ${packId ? t.viaConfigurator : t.viaWebForm}${packName ? ` - ${t.noteInterestedPack}: ${packName}` : ''}${!clientEmail ? ` (${t.notePhoneContact}: ${clientPhone})` : ''}`,
     });
-    if (_savedLeadId && clientEmail) {
-      try {
-        const { notifyNewLead } = await import('@/lib/services/notificationService');
-
-        Promise.resolve(
-          notifyNewLead({
-            id: _savedLeadId,
-            name,
-            email: clientEmail,
-            phone: clientPhone,
-            eventType: mappedEventType,
-            eventDate: eventDate ? new Date(eventDate) : undefined,
-            guestCount: parsedGuests,
-            budget: estimatedPrice ? `${estimatedPrice} EUR` : undefined,
-            message,
-            source: leadSource,
-            packName,
-            createdAt: new Date(),
-          })
-        ).catch((err) => {
-          log.error('[Notification] Error enviando notificacion multi-canal:', err);
-        });
-      } catch {
-        // Ignorar errores de import en entornos sin el servicio
-      }
-    }
-
+    let adminDelivery = Promise.resolve(false);
     try {
       const adminEmailHtml =
         `<!DOCTYPE html>
@@ -254,7 +228,7 @@ export async function POST(req: NextRequest) {
       const adminEmail = (recipientsList || SITE_CONFIG.business.email).trim();
       const smtpFrom = (process.env.SMTP_FROM || process.env.SMTP_USER || '').trim();
 
-      sendEmailWithTimeout(
+      adminDelivery = sendEmailWithTimeout(
         {
           to: adminEmail,
           subject: `${t.adminMailSubjectPrefix}: ${name} - ${eventLabel} ${estimatedPrice ? `(${estimatedPrice} EUR)` : ''}`,
@@ -263,15 +237,48 @@ export async function POST(req: NextRequest) {
           from: `"${t.adminMailFrom}" <${smtpFrom}>`,
         },
         8000
-      ).catch((emailError) => {
+      ).then(() => true).catch((emailError) => {
         log.error('Failed to send admin notification email', emailError, {
           context: { leadId, hasEmail: !!clientEmail }
         });
+        return false;
       });
     } catch (emailError) {
       log.error('Failed to send admin notification email', emailError, {
         context: { leadId, hasEmail: !!clientEmail }
       });
+    }
+
+    const delivered = await adminDelivery;
+    if (_savedLeadId && clientEmail) {
+      try {
+        const { notifyNewLead } = await import('@/lib/services/notificationService');
+
+        Promise.resolve(
+          notifyNewLead({
+            id: _savedLeadId,
+            name,
+            email: clientEmail,
+            phone: clientPhone,
+            eventType: mappedEventType,
+            eventDate: eventDate ? new Date(eventDate) : undefined,
+            guestCount: parsedGuests,
+            budget: estimatedPrice ? `${estimatedPrice} EUR` : undefined,
+            message,
+            source: leadSource,
+            packName,
+            createdAt: new Date(),
+          }, { success: delivered })
+        ).catch((err) => {
+          log.error('[Notification] Error enviando notificacion multi-canal:', err);
+        });
+      } catch {
+        // Ignorar errores de import en entornos sin el servicio
+      }
+    }
+
+    if (!_savedLeadId && !delivered) {
+      return NextResponse.json({ error: t.sendError }, { status: 503 });
     }
 
     if (isEmail && clientEmail) {
@@ -312,16 +319,7 @@ export async function POST(req: NextRequest) {
         <span style="font-size: 14px; color: #666;">${t.clientSaveCode}</span>
       </div>
 
-      <div class="step"><strong>${t.clientStep1Title}</strong><br>${t.clientStep1Text}</div>
-      <div class="step"><strong>${t.clientStep2Title}</strong><br>${t.clientStep2Text}</div>
-      <div class="step"><strong>${t.clientStep3Title}</strong><br>${t.clientStep3Text}</div>
-
-      ${estimatedPrice ? `
-      <div class="info-box" style="border-left-color: #25D366; background: #f0fff4;">
-        <strong>${t.clientEstimatedBudget}: ${estimatedPrice.toLocaleString(toIntlLocale(locale))} EUR</strong><br>
-        <span style="font-size: 14px; color: #666;">${t.clientEstimatedNote}</span>
-      </div>
-      ` : ''}
+      <p>${t.clientReceipt}</p>
 
       <div class="cta-section">
         <a href="tel:${SITE_CONFIG.business.phone}" class="cta-button">${t.clientCallNow} ${SITE_CONFIG.business.phoneDisplay}</a>
@@ -338,9 +336,11 @@ export async function POST(req: NextRequest) {
 </body>
 </html>`;
 
-        sendEmailWithTimeout(
+        await sendEmailWithTimeout(
           {
             to: clientEmail,
+            from: `"Òrbita Events" <${SITE_CONFIG.business.email}>`,
+            replyTo: SITE_CONFIG.business.email,
             subject: `${t.clientMailSubjectPrefix} ${eventLabel} - Orbita Events`,
             html: clientEmailHtml,
           },

@@ -14,6 +14,9 @@ import { EVENT_TYPE_PLAIN, LEAD_STATUS_VALUES, PRIORITY_VALUES, SOURCE_LABELS } 
 import AdminLeadsClient, { type LeadData } from './LeadsSeasonClient';
 import type { LeadStatus } from './leadStatusClient';
 
+// Les consultes són privades i han de reflectir les dades de cada petició.
+export const dynamic = 'force-dynamic';
+
 function toLeadStatus(status: string): LeadStatus | null {
   return (LEAD_STATUS_VALUES as readonly string[]).includes(status) ? (status as LeadStatus) : null;
 }

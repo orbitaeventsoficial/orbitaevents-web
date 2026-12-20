@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockListTasks, mockCreateTask } = vi.hoisted(() => ({
@@ -22,14 +22,14 @@ import { GET, POST } from '@/app/api/admin/leads/[id]/tasks/route';
 
 function makeGetReq(id = 'lead-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/tasks`),
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/tasks`),
     params: { params: { id } },
   };
 }
 
 function makePostReq(id: string, body: Record<string, unknown>) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/tasks`, {
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/tasks`, {
       method: 'POST',
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },

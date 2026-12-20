@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockRequirePermission, mockSync } = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ import { POST } from '@/app/api/admin/bookings/[id]/calendar-sync/route';
 
 function makePostReq(id: string, body: Record<string, unknown> = {}) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}/calendar-sync`, {
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/calendar-sync`, {
       method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
     }),
     params: { params: { id } },

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockRequirePermission, mockPrisma, mockCreateStripeCheckoutSession } = vi.hoisted(() => ({
@@ -32,7 +32,7 @@ import { POST } from '@/app/api/admin/bookings/[id]/stripe-checkout/route';
 
 function makeRequest(body: Record<string, unknown>, id = 'booking-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}/stripe-checkout`, {
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/stripe-checkout`, {
       method: 'POST',
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },

@@ -16,6 +16,16 @@ const { mockPrisma, mockSendEmail, mockBuildHtml } = vi.hoisted(() => ({
   mockBuildHtml: vi.fn(),
 }));
 
+vi.mock('@/lib/services/imageManagerService', () => ({ getManagedImageOverride: vi.fn(async () => null) }));
+vi.mock('@/lib/services/collaboratorProductService', () => ({
+  getDossierCollaboratorProductsByIds: vi.fn(async () => []),
+  collaboratorProductToAnimacioProduct: vi.fn(),
+}));
+vi.mock('@/lib/services/emailTrackingService', () => ({ recordEmailSend: vi.fn(async () => null) }));
+vi.mock('@/lib/services/dossierDocumentService', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/services/dossierDocumentService')>(),
+  renderDossierPdf: vi.fn(async () => Buffer.from('%PDF-test')),
+}));
 vi.mock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 vi.mock('@/lib/email', () => ({ sendEmail: mockSendEmail }));
 vi.mock('@/lib/utils/dossier-html-builder', () => ({ buildDossierHtml: mockBuildHtml }));

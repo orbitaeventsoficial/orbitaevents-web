@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockListActivities, mockCreateActivity, mockCleanupDuplicates } = vi.hoisted(() => ({
@@ -24,14 +24,14 @@ import { GET, POST, DELETE } from '@/app/api/admin/leads/[id]/activities/route';
 
 function makeGetReq(id = 'lead-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/activities`),
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/activities`),
     params: { params: { id } },
   };
 }
 
 function makePostReq(id: string, body: Record<string, unknown>) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/activities`, {
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/activities`, {
       method: 'POST',
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },
@@ -42,7 +42,7 @@ function makePostReq(id: string, body: Record<string, unknown>) {
 
 function makeDeleteReq(id = 'lead-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/activities`, { method: 'DELETE' }),
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/activities`, { method: 'DELETE' }),
     params: { params: { id } },
   };
 }

@@ -53,6 +53,12 @@ describe('notifyNewLead', () => {
     vi.stubEnv('SMTP_USER', 'user@test.com');
   });
 
+  it('no duplica un avís de correu ja enviat', async () => {
+    const results = await notifyNewLead(BASE_LEAD, { success: true });
+    expect(mockSendEmail).not.toHaveBeenCalled();
+    expect(results).toContainEqual({ channel: 'email', success: true });
+  });
+
   it('envia email amb SMTP configurat', async () => {
     const results = await notifyNewLead(BASE_LEAD);
 

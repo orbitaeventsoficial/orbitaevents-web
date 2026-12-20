@@ -11,6 +11,13 @@ const toastApi = {
   info: vi.fn(),
 };
 
+// #976 removed the visible strip. Check the decision data separately from the rendered UI.
+const { decisions } = vi.hoisted(() => ({ decisions: vi.fn() }));
+vi.mock('@/app/admin/components/OwnerControlStrip', async importOriginal => ({
+  ...await importOriginal<typeof import('@/app/admin/components/OwnerControlStrip')>(),
+  OwnerControlStrip: (props: unknown) => { decisions(props); return null; },
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   useSearchParams: () => mockUseSearchParams(),
@@ -180,10 +187,13 @@ describe('InventoryListClient health filters', () => {
 
     render(<InventoryListClient />);
 
-    expect(await screen.findByText('Completar cost i vida útil abans de llegir marge')).toBeInTheDocument();
-    expect(screen.getByText('1 equips sense cost o vida útil completa.')).toBeInTheDocument();
-    expect(screen.getByText('1 equips amb valor econòmic sense ús a packs ni reserves.')).toBeInTheDocument();
-    expect(screen.getByText('2 equips ja estan connectats a almenys un pack.')).toBeInTheDocument();
-    expect(screen.getByText('Obrir cost pendent').closest('a')).toHaveAttribute('href', '/admin/inventory?health=missing-cost');
+    expect((await screen.findAllByText('Equip sense cost')).length).toBeGreaterThan(0);
+    const {system, manual, nextStep} = decisions.mock.calls.at(-1)![0];
+    expect(nextStep.title).toBe('Completar cost i vida útil abans de llegir marge');
+    expect(manual.items).toContain('1 equips sense cost o vida útil completa.');
+    expect(manual.items).toContain('1 equips amb valor econòmic sense ús a packs ni reserves.');
+    expect(system.items).toContain('2 equips ja estan connectats a almenys un pack.');
+    expect(nextStep.ctaLabel).toBe('Obrir cost pendent');
+    expect(nextStep.href).toBe('/admin/inventory?health=missing-cost');
   });
 });

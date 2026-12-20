@@ -35,7 +35,7 @@ type GoogleAdsSeriesRow = {
 };
 
 type GoogleAdsSearchResult = {
-  customer?: { currencyCode?: string; currency_code?: string };
+  customer?: { currencyCode?: string; currency_code?: string; timeZone?: string; time_zone?: string };
   campaign?: { id?: string | number; name?: string; status?: string };
   segments?: { date?: string; device?: string };
   metrics?: {
@@ -82,6 +82,16 @@ function toNumber(value: unknown): number {
     return Number.isFinite(n) ? n : 0;
   }
   return 0;
+}
+
+export function reportingDates(now: Date, timeZone: string) {
+  // Subtract calendar days from the account date so DST changes do not shift the window.
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const part = (key: string) => Number(parts.find(p => p.type === key)?.value);
+  const ago = (days: number) => toDateKey(new Date(Date.UTC(part('year'), part('month') - 1, part('day') - days)));
+  return { previousStart: ago(60), currentStartKey: ago(30), end: ago(1) };
 }
 
 function toDateKey(date: Date): string {
@@ -180,7 +190,7 @@ async function searchStream(
   accessToken: string,
   query: string
 ): Promise<GoogleAdsSearchResult[]> {
-  const endpoint = `https://googleads.googleapis.com/v18/customers/${config.customerId}/googleAds:searchStream`;
+  const endpoint = `https://googleads.googleapis.com/v26/customers/${config.customerId}/googleAds:searchStream`;
   const headers: Record<string, string> = {
     Authorization: `Bearer ${accessToken}`,
     'Content-Type': 'application/json',
@@ -225,13 +235,19 @@ export async function getGoogleAdsReport(): Promise<GoogleAdsReport | null> {
 
   const accessToken = await getAccessToken(config);
 
-  const [dailyRowsRaw, campaignRowsRaw, deviceRowsRaw, customerRowRaw] = await Promise.all([
+  const customerRowRaw = await searchStream(config, accessToken,
+    'SELECT customer.currency_code, customer.time_zone FROM customer LIMIT 1');
+  const account = customerRowRaw[0]?.customer;
+  const zone = account?.timeZone || account?.time_zone;
+  if (!zone) throw new Error('No es pot determinar el fus horari de Google Ads.');
+  const { previousStart, currentStartKey, end } = reportingDates(new Date(), zone);
+  const [dailyRowsRaw, campaignRowsRaw, deviceRowsRaw] = await Promise.all([
     searchStream(
       config,
       accessToken,
       `SELECT segments.date, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value
        FROM customer
-       WHERE segments.date DURING LAST_60_DAYS
+       WHERE segments.date BETWEEN '${previousStart}' AND '${end}'
        ORDER BY segments.date`
     ),
     searchStream(
@@ -239,7 +255,7 @@ export async function getGoogleAdsReport(): Promise<GoogleAdsReport | null> {
       accessToken,
       `SELECT campaign.id, campaign.name, campaign.status, metrics.impressions, metrics.clicks, metrics.ctr, metrics.cost_micros, metrics.conversions, metrics.conversions_value
        FROM campaign
-       WHERE segments.date DURING LAST_30_DAYS
+       WHERE segments.date BETWEEN '${currentStartKey}' AND '${end}'
        ORDER BY metrics.cost_micros DESC
        LIMIT 12`
     ),
@@ -248,13 +264,8 @@ export async function getGoogleAdsReport(): Promise<GoogleAdsReport | null> {
       accessToken,
       `SELECT segments.device, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions
        FROM campaign
-       WHERE segments.date DURING LAST_30_DAYS
+       WHERE segments.date BETWEEN '${currentStartKey}' AND '${end}'
        ORDER BY metrics.clicks DESC`
-    ),
-    searchStream(
-      config,
-      accessToken,
-      `SELECT customer.currency_code FROM customer LIMIT 1`
     ),
   ]);
 
@@ -290,10 +301,7 @@ export async function getGoogleAdsReport(): Promise<GoogleAdsReport | null> {
     conversionsValueByDate.set(date, (conversionsValueByDate.get(date) || 0) + value);
   }
 
-  const today = new Date();
-  const currentStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-  currentStart.setUTCDate(currentStart.getUTCDate() - 29);
-  const currentStartKey = toDateKey(currentStart);
+
 
   const currentSeries = dailyRows.filter((row) => row.date >= currentStartKey);
   const previousSeries = dailyRows.filter((row) => row.date < currentStartKey);

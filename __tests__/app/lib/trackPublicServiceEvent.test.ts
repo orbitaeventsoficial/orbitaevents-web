@@ -3,6 +3,7 @@ import { trackPublicServiceEvent } from '@/app/lib/analytics';
 
 describe('trackPublicServiceEvent', () => {
   beforeEach(() => {
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ analytics: true }) });
     vi.stubGlobal('window', { gtag: vi.fn() });
   });
 
@@ -20,6 +21,17 @@ describe('trackPublicServiceEvent', () => {
     expect(gtag).toHaveBeenCalledTimes(1);
     expect(gtag).toHaveBeenCalledWith('event', 'bodas_pack_cta', { pack_id: 'pack-aa-25', price: 700 });
   });
+
+  it.each([null, 'invalid', '{"analytics":false}', '{"marketing":true}'])(
+    'does not forward events without explicit analytics consent (%s)',
+    stored => {
+      vi.stubGlobal('localStorage', { getItem: () => stored });
+      const gtag = vi.fn();
+      vi.stubGlobal('window', { gtag });
+      trackPublicServiceEvent('bodas_pack_cta', { pack_id: 'pack-aa-25' });
+      expect(gtag).not.toHaveBeenCalled();
+    },
+  );
 
   it('is a no-op when window.gtag is not defined', () => {
     vi.stubGlobal('window', {});

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockUpdateTask, mockDeleteTask } = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ import { PATCH, DELETE } from '@/app/api/admin/leads/[id]/tasks/[taskId]/route';
 
 function makePatchReq(id: string, taskId: string, body: Record<string, unknown>) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/tasks/${taskId}`, {
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/tasks/${taskId}`, {
       method: 'PATCH',
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },
@@ -33,7 +33,7 @@ function makePatchReq(id: string, taskId: string, body: Record<string, unknown>)
 
 function makeDeleteReq(id = 'lead-1', taskId = 'task-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/tasks/${taskId}`, { method: 'DELETE' }),
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/tasks/${taskId}`, { method: 'DELETE' }),
     params: { params: { id, taskId } },
   };
 }

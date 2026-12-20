@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
@@ -27,7 +27,7 @@ vi.mock('@/lib/services/leads/leadCustomerLinkService', () => ({
 import { POST } from '@/app/api/admin/leads/route';
 
 function makeRequest(body: Record<string, unknown>) {
-  return new NextRequest('http://localhost/api/admin/leads', {
+  return new AdminRequest('http://localhost/api/admin/leads', {
     method: 'POST',
     body: JSON.stringify(body),
     headers: { 'content-type': 'application/json' },
@@ -57,6 +57,13 @@ beforeEach(() => {
 });
 
 describe('POST /api/admin/leads', () => {
+  it('rebutja una petició sense capçalera CSRF abans de crear el lead', async () => {
+    const req = makeRequest({ name: 'Test' });
+    req.headers.delete('x-csrf-token');
+    expect((await POST(req)).status).toBe(403);
+    expect(mockCreateAdminLead).not.toHaveBeenCalled();
+  });
+
   it('crea/vincula client automàticament quan el lead neix manualment a l’admin', async () => {
     const res = await POST(makeRequest({
       name: 'Maria',
