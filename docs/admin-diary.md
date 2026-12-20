@@ -5,7 +5,9 @@
 - Tancat per: pendent de validació
 - Validació tècnica: node scripts/verify-public-analytics.cjs superat. CI pendent.
 - Validació funcional: consentiment, retirada, seccions, profunditat i passos simulats. Pendent de recepció real a GA4.
-- Validació humana/UX: sense canvis visuals. Pendent de prova al navegador de producció.
+- Validació humana/UX: panell de GA4 amb errors visibles i esdeveniments dels darrers 30 dies. Pendent de prova en producció.
+- Google Ads v26 amb intervals explícits. Proves de reserves, inventari i correu actualitzades amb protecció CSRF activa.
+- Formulari amb avís intern únic i acusament en tres idiomes sense preu ni compromís de data. Pendent de verificar SMTP real.
 
 **Mesurament de la portada i del configurador amb consentiment.**
 

@@ -199,7 +199,9 @@ export function resolveLocale(req: NextRequest, candidate?: string): Locale {
 
 export const contactSchema = (t: Record<string, string>) => z.object({
   name: z.string().min(2, t.nameTooShort).max(50),
-  contact: z.string().min(3, t.enterEmailOrPhone).optional(),
+  contact: z.string().trim().min(3, t.enterEmailOrPhone)
+    .refine(value => !value.includes('@') || z.string().email().safeParse(value).success, t.enterEmailOrPhone)
+    .optional(),
   email: z.string().email().optional(),
   phone: z.string().min(7).optional(),
   event: z.string().min(1, t.selectEventType),
