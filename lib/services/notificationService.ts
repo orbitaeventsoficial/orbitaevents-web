@@ -49,11 +49,13 @@ function buildLeadAdminUrl(leadId: string): string {
 // NOTIFICACIÓ PRINCIPAL - NOU LEAD
 // ============================================
 
-export async function notifyNewLead(lead: LeadNotificationData): Promise<NotificationResult[]> {
+export async function notifyNewLead(lead: LeadNotificationData, priorEmail?: { success: boolean }): Promise<NotificationResult[]> {
   const results: NotificationResult[] = [];
 
   // 1. Intentar enviar email
-  const emailResult = await sendLeadEmailNotification(lead);
+  const emailResult: NotificationResult = priorEmail
+    ? { channel: 'email', success: priorEmail.success }
+    : await sendLeadEmailNotification(lead);
   results.push(emailResult);
 
   // 2. Enviar WhatsApp si el email falla o sempre com a backup
