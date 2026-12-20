@@ -13,6 +13,7 @@ export function googleCommand(...args: [string, ...unknown[]]) {
   window.dataLayer ??= [];
   window.gtag ??= function () {
     // Google distinguishes arguments objects from ordinary dataLayer arrays.
+    // eslint-disable-next-line prefer-rest-params -- gtag requires an Arguments object, not a rest array.
     window.dataLayer?.push(arguments);
   };
   window.gtag(...args);
