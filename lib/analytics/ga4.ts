@@ -38,7 +38,7 @@ type Ga4Report = {
   previousTotals: Ga4Totals;
   pages: Ga4Row[];
   sources: Ga4Row[];
-  events: Ga4Row[];
+  events: Ga4Row[] | null;
   searchTerms: Ga4Row[];
   devices: Ga4Row[];
   locations: Ga4Row[];
@@ -190,7 +190,7 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
     await Promise.all([
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         metrics: [
           { name: 'activeUsers' },
           { name: 'sessions' },
@@ -212,7 +212,7 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'pagePath' }, { name: 'pageTitle' }],
         metrics: [{ name: 'screenPageViews' }],
         orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
@@ -220,7 +220,7 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'sessionDefaultChannelGroup' }],
         metrics: [{ name: 'sessions' }],
         orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
@@ -228,15 +228,19 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'eventName' }],
+        dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: {
+          values: ['section_view', 'scroll_depth', 'configurator_step', 'configurator_submit_success',
+            'contact_whatsapp', 'contact_phone', 'generate_lead'],
+        } } },
         metrics: [{ name: 'eventCount' }],
         orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
         limit: 10,
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'searchTerm' }],
         metrics: [{ name: 'eventCount' }],
         orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
@@ -244,7 +248,7 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'deviceCategory' }],
         metrics: [{ name: 'activeUsers' }],
         orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
@@ -252,7 +256,7 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'country' }, { name: 'city' }],
         metrics: [{ name: 'activeUsers' }],
         orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
@@ -260,11 +264,11 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
       })),
       safe(client.runReport({
         property,
-        dateRanges: [{ startDate: '30daysAgo', endDate: 'today' }],
+        dateRanges: [{ startDate: '30daysAgo', endDate: 'yesterday' }],
         dimensions: [{ name: 'date' }],
         metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
         orderBys: [{ dimension: { dimensionName: 'date' }, desc: false }],
-        limit: 31,
+        limit: 30,
       })),
     ]);
 
@@ -284,7 +288,9 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
     }));
   }
 
-  const totalRow = totalsRes?.[0]?.rows?.[0];
+  if (!totalsRes?.[0]) throw new Error('GA4 no ha retornat cap informe de trànsit.');
+  const totalRow = totalsRes[0].rows?.[0];
+  if (!totalRow) return null;
   const previousTotalRow = totalsPrevRes?.[0]?.rows?.[0];
 
   return {
@@ -304,7 +310,7 @@ export async function getGa4Report(): Promise<Ga4Report | null> {
     },
     pages: mapRows(pagesRes?.[0]?.rows || []),
     sources: mapRows(sourcesRes?.[0]?.rows || []),
-    events: mapRows(eventsRes?.[0]?.rows || []),
+    events: eventsRes?.[0] ? mapRows(eventsRes[0].rows || []) : null,
     searchTerms: mapRows(searchTermsRes?.[0]?.rows || []),
     devices: mapRows(devicesRes?.[0]?.rows || []),
     locations: mapRows(locationsRes?.[0]?.rows || [], 0, 0),

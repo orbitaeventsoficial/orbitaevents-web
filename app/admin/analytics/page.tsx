@@ -127,6 +127,16 @@ function softBadge(isReady: boolean) {
   return isReady ? 'ap-badge ap-badge--success' : 'ap-badge ap-badge--warning';
 }
 
+const eventLabels: Record<string, string> = {
+  section_view: 'Seccions vistes',
+  scroll_depth: 'Llindars de desplaçament assolits',
+  configurator_step: 'Passos visitats al configurador',
+  configurator_submit_success: 'Enviaments confirmats del configurador',
+  contact_whatsapp: 'Clics de WhatsApp',
+  contact_phone: 'Clics de telèfon',
+  generate_lead: 'Formularis de contacte rebuts',
+};
+
 export default async function AnalyticsPage() {
   const data = await getAnalyticsData();
   const ops = await getOperationalKpis();
@@ -279,7 +289,7 @@ export default async function AnalyticsPage() {
           <div className="flex items-center gap-3">
             <span className="ap-badge">ID propietat {ga4PropertyId || '—'}</span>
             <Link href="#google-ads" className="ap-btn ap-btn--secondary text-xs">Google Ads</Link>
-            <span className={softBadge(ga4Ready)}>{ga4Ready ? 'Actiu' : 'Pendent'}</span>
+            <span className={softBadge(Boolean(ga4))}>{ga4 ? 'Amb dades' : ga4Ready ? 'Sense lectura' : 'Pendent'}</span>
           </div>
         </div>
 
@@ -319,6 +329,25 @@ export default async function AnalyticsPage() {
         )}
 
         {ga4 && (
+          <section className="mt-4 ap-card p-4">
+            <h2 className="ap-h2">Activitat del web · 30 dies complets</h2>
+            <p className="mt-2 text-sm admin-tone-text-neutral">
+              Comptem accions. Una visita pot generar diversos clics i passos. Una sol·licitud no implica una reserva.
+            </p>
+            {ga4.events === null ? <p>Consulta d’esdeveniments no disponible.</p> :
+              ga4.events.length === 0 ? <p>Encara no s’han registrat les accions del web.</p> :
+              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                {ga4.events.map(row => (
+                  <div key={row.dimension} className="flex items-center justify-between gap-2 text-sm">
+                    <dt>{eventLabels[row.dimension] ?? row.dimension}</dt>
+                    <dd className="font-semibold">{formatNumber(row.value)}</dd>
+                  </div>
+                ))}
+              </dl>}
+          </section>
+        )}
+
+        {ga4 && (
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
             <div className="ap-card rounded-2xl p-0"><div className="border-b px-4 py-3 text-sm font-semibold admin-tone-border-neutral">Pàgines principals</div><div className="space-y-2 p-4 text-sm">{ga4.pages.map((row) => <div key={row.dimension} className="flex items-center justify-between"><span className="truncate">{row.dimension}</span><span>{row.value}</span></div>)}</div></div>
             <div className="ap-card rounded-2xl p-0"><div className="border-b px-4 py-3 text-sm font-semibold admin-tone-border-neutral">Fonts</div><div className="space-y-2 p-4 text-sm">{ga4.sources.map((row) => <div key={row.dimension} className="flex items-center justify-between"><span className="truncate">{row.dimension}</span><span>{row.value}</span></div>)}</div></div>
@@ -347,7 +376,7 @@ export default async function AnalyticsPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <a href={process.env.NEXT_PUBLIC_GOOGLE_ADS_URL || 'https://ads.google.com'} target="_blank" rel="noopener noreferrer" className="ap-btn ap-btn--secondary text-xs">Obrir Google Ads</a>
-            <span className={softBadge(googleAdsStatus.ready)}>{googleAdsStatus.ready ? 'API preparada' : 'Config pendent'}</span>
+            <span className={softBadge(Boolean(googleAds))}>{googleAds ? 'API connectada' : googleAdsStatus.ready ? 'Sense lectura' : 'Config pendent'}</span>
           </div>
         </div>
 

@@ -12,7 +12,7 @@ const { mockPrisma } = vi.hoisted(() => ({
 
 vi.mock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 vi.mock('@/app/config/site-config', () => ({
-  SITE_CONFIG: { business: { phone: '+34000000000', email: 'test@example.com' }, web: { domain: 'orbitaevents.com' } },
+  SITE_CONFIG: { business: { phone: '+34000000000', email: 'test@example.com' }, web: { domain: 'orbitaevents.com', url: 'https://orbitaevents.com' } },
 }));
 
 import {
