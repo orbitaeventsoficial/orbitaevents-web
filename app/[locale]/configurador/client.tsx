@@ -2,6 +2,7 @@
 
 // app/configurador/client.tsx
 import { OFFERS, getAllPacks, type ExtraDefinition, type PackDefinition, type ServiceSlug } from '@/config/packs-config';
+import { analyticsAllowed, measure } from '@/lib/analytics/publicEvents';
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations, useLocale } from 'next-intl';
@@ -432,6 +433,17 @@ export default function ConfiguradorClient() {
     fallback: fallbackPacks,
   });
   const [step, setStepRaw] = useState(1);
+  useEffect(() => {
+    let recorded = false;
+    const record = () => {
+      if (recorded || !analyticsAllowed()) return;
+      recorded = true;
+      measure('configurator_step', { step_number: step });
+    };
+    record();
+    window.addEventListener('orbita-consent-update', record);
+    return () => window.removeEventListener('orbita-consent-update', record);
+  }, [step]);
   const setStep = (n: number) => { setStepRaw(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const [config, setConfig] = useState<ConfigState>({
     eventType: null,
@@ -1043,7 +1055,8 @@ export default function ConfiguradorClient() {
       ...utmParams,
     }),
     onSuccess: () => {
-      track('Configurador_DirectSubmit_Success', {
+      measure('configurator_submit_success', { step_number: 4 });
+        track('Configurador_DirectSubmit_Success', {
         packId: selectedPackId,
         finalPrice,
         discount: earlyBirdDiscount,

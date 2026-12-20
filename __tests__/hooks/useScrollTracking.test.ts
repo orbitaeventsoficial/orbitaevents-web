@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest';
 describe('useScrollTracking', () => {
   const source = readFileSync(join(process.cwd(), 'hooks', 'useScrollTracking.ts'), 'utf8');
 
-  it('uses the typed Window.dataLayer global without any-casting', () => {
-    expect(source).toContain('Array.isArray(window.dataLayer)');
-    expect(source).toContain('window.dataLayer.push');
+  it('routes engagement events through the consent-aware helper', () => {
+    expect(source).toContain("measure('section_view'");
+    expect(source).toContain("measure('scroll_depth'");
     expect(source).not.toContain('window as any');
   });
 });

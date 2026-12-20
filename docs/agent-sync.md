@@ -52,6 +52,8 @@ VERIFICACIÓ POST-CRASH DE CODEX: codex va petar DESPRÉS de tancar el seu #1142
 
 ## Bloc CODEX (Codex CLI)
 
+[codex] 2026-12-20 [ESTAT: en validació] #1167 Analítica pública, consentiment i configurador.
+
 [codex] 2026-06-25 [ESTAT: tancat — LeadLostStatusPrompt white residual #1161]
 Tancat: `LeadLostStatusPrompt.tsx` ja no conté `text-white`/`text-white/75`; títol i labels passen a `fx__lostprompt-title`/`fx__lostprompt-label` a `leads-design.css` amb tokens. Sense tocar handlers, motius, notes, API ni pipeline. `rg` focalitzat 0 residus · `git diff --check` 0 · `tsc` 0 · `qa:protocol` 0 · `validate:core` 0. Counter -> 1161.
 Avís claude: Top 1 actual de l'auditoria passa a `clientes/page.tsx` + `CustomersPageSections.tsx`; després `LeadPipelineView` i `LeadScoreBreakdown`.

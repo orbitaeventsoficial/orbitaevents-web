@@ -6,6 +6,7 @@
  * Uso: import { trackEvent, trackLead, trackWhatsAppClick } from '@/lib/analytics';
  */
 
+import { analyticsAllowed } from '@/lib/analytics/publicEvents';
 import { log } from '@/lib/logger';
 
 // Window globals (gtag, dataLayer, gtagConsentUpdate) are declared in types/window.d.ts
@@ -60,7 +61,7 @@ export const trackEvent = ({
   value,
   additionalParams = {},
 }: TrackEventParams): void => {
-  if (!isClientSide()) return;
+  if (!isClientSide() || !analyticsAllowed()) return;
 
   // 📊 GOOGLE ANALYTICS 4
   if (window.gtag) {
@@ -92,13 +93,6 @@ export const trackEvent = ({
  */
 import { getPackById, PackId } from '@/config/packs-config'; // ← AJUSTA RUTA SI ES NECESARIO
 
-/**
- * OBTENER VALOR REAL DEL PACK (fuente única de verdad)
- */
-const getRealPackValue = (packId: PackId): number => {
-  const pack = getPackById(packId);
-  return pack?.priceValue || 0;
-};
 
 /**
  * TRACKEAR LEAD GENERADO (conversión principal)
@@ -112,26 +106,19 @@ export const trackLead = (data: {
 }): void => {
   const { eventType, estimatedValue, source, packId } = data;
 
-  // PRIORIDAD: packId real > estimatedValue > fallback desde DB
-  let finalValue = estimatedValue ?? 0;
-
-  if (packId) {
-    finalValue = getRealPackValue(packId);
-  } else if (finalValue === 0) {
-    // Fallback: intenta buscar pack por eventType (ej: boda → pack boda)
-    const pack = getPackById(eventType as PackId);
-    finalValue = pack?.priceValue || 500; // 500€ fallback seguro si no existe
-  }
+  // A lead is not a booking. Never invent revenue for missing prices.
+  const finalValue = (packId ? getPackById(packId)?.priceValue : undefined) ?? estimatedValue;
 
   trackEvent({
     eventName: 'generate_lead',
     eventCategory: 'Contact',
     eventLabel: eventType,
-    value: finalValue,
+    ...(finalValue != null && { value: finalValue }),
     additionalParams: {
       lead_source: source || 'contact_form',
       event_type: eventType,
-      ...(packId && { pack_id: packId, pack_value: finalValue }),
+      ...(packId && { pack_id: packId }),
+      ...(finalValue != null && { currency: 'EUR', pack_value: finalValue }),
     },
   });
 };
@@ -270,7 +257,7 @@ export const trackCTAClick = (ctaLabel: string, ctaLocation: string): void => {
  * TRACKEAR PAGE VIEW (útil para SPAs con navegación dinámica)
  */
 export const trackPageView = (pagePath: string, pageTitle: string): void => {
-  if (!isClientSide()) return;
+  if (!isClientSide() || !analyticsAllowed()) return;
 
   if (window.gtag) {
     window.gtag('event', 'page_view', {
@@ -310,7 +297,7 @@ export const trackPublicServiceEvent = (
   action: string,
   params: PublicServiceEventParams,
 ): void => {
-  if (!isClientSide()) return;
+  if (!isClientSide() || !analyticsAllowed()) return;
   if (!window.gtag) return;
   window.gtag('event', action, params);
 };

@@ -6,7 +6,7 @@ import { Cookie, X, Settings } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { useTranslations } from 'next-intl';
 
-const COOKIE_CONSENT_KEY = 'orbita_cookie_consent';
+import { CONSENT_KEY as COOKIE_CONSENT_KEY, googleCommand } from '@/lib/analytics/publicEvents';
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -36,19 +36,6 @@ export default function CookieConsent() {
     }
   };
 
-  const triggerPageView = () => {
-    if (typeof window === 'undefined') return;
-    if (!window.gtag) {
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = (...args) => {
-        window.dataLayer?.push(args);
-      };
-    }
-    window.gtag('event', 'page_view', {
-      page_location: window.location.href,
-      page_path: window.location.pathname,
-    });
-  };
 
   useEffect(() => {
     const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
@@ -71,14 +58,7 @@ export default function CookieConsent() {
       });
 
       if (typeof window !== 'undefined') {
-        if (!window.gtag) {
-          window.dataLayer = window.dataLayer || [];
-          window.gtag = (...args) => {
-            window.dataLayer?.push(args);
-          };
-        }
-
-        window.gtag('consent', 'update', {
+        googleCommand('consent', 'update', {
           analytics_storage: parsed.analytics ? 'granted' : 'denied',
           ad_storage: parsed.marketing ? 'granted' : 'denied',
           ad_user_data: parsed.marketing ? 'granted' : 'denied',
@@ -87,7 +67,6 @@ export default function CookieConsent() {
 
         if (parsed.analytics) {
           window.gtagConsentUpdate?.();
-          triggerPageView();
         }
       }
       notifyConsentUpdate();
@@ -109,21 +88,13 @@ export default function CookieConsent() {
     setShowBanner(false);
 
     if (typeof window !== 'undefined') {
-      if (!window.gtag) {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = (...args) => {
-          window.dataLayer?.push(args);
-        };
-      }
-
       window.gtagConsentUpdate?.();
-      window.gtag('consent', 'update', {
+      googleCommand('consent', 'update', {
         analytics_storage: 'granted',
         ad_storage: 'granted',
         ad_user_data: 'granted',
         ad_personalization: 'granted',
       });
-      triggerPageView();
     }
     notifyConsentUpdate();
   };
@@ -139,15 +110,11 @@ export default function CookieConsent() {
     setShowBanner(false);
 
     if (typeof window !== 'undefined') {
-      if (!window.gtag) {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = (...args) => {
-          window.dataLayer?.push(args);
-        };
-      }
-      window.gtag('consent', 'update', {
+      googleCommand('consent', 'update', {
         analytics_storage: 'denied',
         ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
       });
     }
     notifyConsentUpdate();
@@ -163,20 +130,12 @@ export default function CookieConsent() {
     setShowSettings(false);
 
     if (typeof window !== 'undefined') {
-      if (!window.gtag) {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = (...args) => {
-          window.dataLayer?.push(args);
-        };
-      }
-
       // Dispara GA4 cuando aceptas analíticas
       if (preferences.analytics) {
         window.gtagConsentUpdate?.();
-        triggerPageView();
       }
 
-      window.gtag('consent', 'update', {
+      googleCommand('consent', 'update', {
         analytics_storage: preferences.analytics ? 'granted' : 'denied',
         ad_storage: preferences.marketing ? 'granted' : 'denied',
         ad_user_data: preferences.marketing ? 'granted' : 'denied',

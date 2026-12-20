@@ -1,3 +1,13 @@
+## 2026-12-20 — Analítica pública (Canvi #1167, codex)
+
+**Mesurament de la portada i del configurador amb consentiment.**
+
+- El seguiment comença quan s'accepta l'analítica. La retirada atura els observadors. Les ordres de Google fan servir arguments i la configuració gestiona la visita inicial.
+- La portada envia section_view amb section_id i scroll_depth amb percent_scrolled al 25, 50, 75 i 90 per cent després de desplaçar-se.
+- El configurador envia configurator_step amb step_number i configurator_submit_success quan el servidor accepta la sol·licitud. Els clics de telèfon i WhatsApp són intencions. S'elimina l'import fictici de 500 euros quan falta el preu.
+- GTM té prioritat. Sense GTM es pot usar NEXT_PUBLIC_GA_MEASUREMENT_ID. Cal comprovar la recepció a GA4 després del desplegament i registrar les dimensions d'esdeveniment per als informes.
+- Validació local superada amb node scripts/verify-public-analytics.cjs. Sense dades personals noves als esdeveniments.
+
 ## 2026-08-19 — Talls silenciosos: un número fals i un historial sense sortida (Canvi #1166, claude)
 
 ### Context

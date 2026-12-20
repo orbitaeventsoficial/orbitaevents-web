@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Script from 'next/script';
 import { TawkToChat } from '@/components/chat/TawkToChat';
 
-const COOKIE_CONSENT_KEY = 'orbita_cookie_consent';
+import { CONSENT_KEY as COOKIE_CONSENT_KEY } from '@/lib/analytics/publicEvents';
 
 type ConsentState = {
   analytics: boolean;
@@ -26,8 +26,8 @@ const readConsent = (): ConsentState => {
 
     const parsed = JSON.parse(stored) as { analytics?: boolean; marketing?: boolean };
     return {
-      analytics: Boolean(parsed.analytics),
-      marketing: Boolean(parsed.marketing),
+      analytics: parsed.analytics === true,
+      marketing: parsed.marketing === true,
     };
   } catch {
     return EMPTY_CONSENT;
@@ -51,15 +51,28 @@ export default function ConsentScripts() {
   }, []);
 
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_ID;
   const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
   const tawkEnabled = process.env.NEXT_PUBLIC_TAWK_ENABLED === 'true';
 
   const allowGtm = Boolean(gtmId) && (consent.analytics || consent.marketing);
+  const directGa = !gtmId && consent.analytics && gaId && /^G-[A-Z0-9]+$/.test(gaId) ? gaId : null;
   const allowGoogleAds = Boolean(googleAdsId) && consent.marketing;
   const allowTawk = tawkEnabled && consent.marketing;
 
   return (
     <>
+      {directGa && (
+        <>
+          <Script id="ga-loader" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${directGa}`} />
+          <Script id="ga-setup" strategy="afterInteractive">{`
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function(){window.dataLayer.push(arguments)};
+            window.gtag('js', new Date());
+            window.gtag('config', '${directGa}');
+          `}</Script>
+        </>
+      )}
       {allowGtm && (
         <>
           <Script
