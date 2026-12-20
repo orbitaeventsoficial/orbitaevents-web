@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockSendAdminEmail } = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ vi.mock('@/lib/logger', () => ({ log: { error: vi.fn(), info: vi.fn() } }));
 import { POST } from '@/app/api/admin/emails/send/route';
 
 function makeReq(body: Record<string, unknown>) {
-  return new NextRequest('http://localhost/api/admin/emails/send', {
+  return new AdminRequest('http://localhost/api/admin/emails/send', {
     method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
   });
 }

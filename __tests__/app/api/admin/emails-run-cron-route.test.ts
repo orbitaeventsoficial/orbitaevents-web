@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockListPending, mockSendEmail, mockSaveCronRunStatus } = vi.hoisted(() => ({
@@ -31,11 +31,11 @@ describe('POST /api/admin/emails/run-cron', () => {
 
   it('rebutja sense auth', async () => {
     mockRequireAuth.mockReturnValueOnce(new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }));
-    expect((await POST(new NextRequest('http://localhost/x', { method: 'POST' }))).status).toBe(401);
+    expect((await POST(new AdminRequest('http://localhost/x', { method: 'POST' }))).status).toBe(401);
   });
 
   it('processa bookings i retorna summary', async () => {
-    const res = await POST(new NextRequest('http://localhost/x', { method: 'POST' }));
+    const res = await POST(new AdminRequest('http://localhost/x', { method: 'POST' }));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.ok).toBe(true);
@@ -46,7 +46,7 @@ describe('POST /api/admin/emails/run-cron', () => {
 
   it('gestiona errors individuals', async () => {
     mockSendEmail.mockRejectedValueOnce(new Error('SMTP'));
-    const res = await POST(new NextRequest('http://localhost/x', { method: 'POST' }));
+    const res = await POST(new AdminRequest('http://localhost/x', { method: 'POST' }));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.summary.errors).toBe(1);
@@ -54,7 +54,7 @@ describe('POST /api/admin/emails/run-cron', () => {
 
   it('retorna 500 si falla globalment', async () => {
     mockListPending.mockRejectedValueOnce(new Error('DB crash'));
-    const res = await POST(new NextRequest('http://localhost/x', { method: 'POST' }));
+    const res = await POST(new AdminRequest('http://localhost/x', { method: 'POST' }));
     expect(res.status).toBe(500);
     expect(mockSaveCronRunStatus).toHaveBeenCalledWith(expect.objectContaining({ prefix: 'emails.cron', status: 'error' }));
   });

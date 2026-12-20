@@ -6,6 +6,13 @@ const { mockLoadMarketingHubSummary } = vi.hoisted(() => ({
   mockLoadMarketingHubSummary: vi.fn(),
 }));
 
+// #976 removed the visible strip. Check the decision data separately from the rendered UI.
+const { decisions } = vi.hoisted(() => ({ decisions: vi.fn() }));
+vi.mock('@/app/admin/components/OwnerControlStrip', async importOriginal => ({
+  ...await importOriginal<typeof import('@/app/admin/components/OwnerControlStrip')>(),
+  OwnerControlStrip: (props: unknown) => { decisions(props); return null; },
+}));
+
 vi.mock('next/link', () => ({
   default: ({ href, children, ...props }: { href: string; children: ReactNode }) => (
     <a href={href} {...props}>
@@ -123,8 +130,9 @@ describe('MarketingPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Marketing Hub' })).toBeInTheDocument();
     expect(screen.getByText('Readiness · PAID_BLOCKED')).toBeInTheDocument();
-    expect(screen.getByText('Paid media bloquejat fins validar captació orgànica')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Obrir pla de captació' })).toHaveAttribute('href', '/admin/manual');
+    const decision = decisions.mock.calls.at(-1)![0];
+    expect(decision.system.title).toBe('Paid media bloquejat fins validar captació orgànica');
+    expect(decision.nextStep).toMatchObject({ctaLabel:'Obrir pla de captació', href:'/admin/manual'});
     expect(screen.getByRole('heading', { name: 'Activar xarxa personal' })).toBeInTheDocument();
     expect(screen.getByText('Google Analytics 4')).toBeInTheDocument();
     expect(screen.getByText('Google Business Profile')).toBeInTheDocument();

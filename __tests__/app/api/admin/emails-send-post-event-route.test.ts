@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockSendPostEvent } = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ import { POST } from '@/app/api/admin/emails/send-post-event/route';
 function makeReq(bookingId?: string) {
   const form = new FormData();
   if (bookingId) form.append('bookingId', bookingId);
-  return new NextRequest('http://localhost/api/admin/emails/send-post-event', { method: 'POST', body: form });
+  return new AdminRequest('http://localhost/api/admin/emails/send-post-event', { method: 'POST', body: form });
 }
 
 describe('POST /api/admin/emails/send-post-event', () => {

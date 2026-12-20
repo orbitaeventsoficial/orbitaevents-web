@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockGetChecklist, mockSaveChecklist } = vi.hoisted(() => ({
@@ -17,12 +17,12 @@ vi.mock('@/lib/logger', () => ({ log: { error: vi.fn(), info: vi.fn(), warn: vi.
 import { GET, PUT } from '@/app/api/admin/bookings/[id]/checklist/route';
 
 function makeGetReq(id = 'book-1') {
-  return { req: new NextRequest(`http://localhost/api/admin/bookings/${id}/checklist`), params: { params: { id } } };
+  return { req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/checklist`), params: { params: { id } } };
 }
 
 function makePutReq(id: string, body: unknown) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}/checklist`, {
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/checklist`, {
       method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
     }),
     params: { params: { id } },

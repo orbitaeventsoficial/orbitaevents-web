@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockRequirePermission, mockGetAdminRole, mockGetActive, mockIssue, mockNormalizeLocale, mockRevoke } = vi.hoisted(() => ({
@@ -23,18 +23,18 @@ vi.mock('@/lib/logger', () => ({ log: { error: vi.fn(), info: vi.fn(), warn: vi.
 import { GET, POST, DELETE } from '@/app/api/admin/bookings/[id]/portal-access/route';
 
 function makeGetReq(id = 'book-1') {
-  return { req: new NextRequest(`http://localhost/api/admin/bookings/${id}/portal-access`), params: { params: { id } } };
+  return { req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/portal-access`), params: { params: { id } } };
 }
 function makePostReq(id: string, body: Record<string, unknown> = {}) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}/portal-access`, {
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/portal-access`, {
       method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
     }),
     params: { params: { id } },
   };
 }
 function makeDeleteReq(id = 'book-1') {
-  return { req: new NextRequest(`http://localhost/api/admin/bookings/${id}/portal-access`, { method: 'DELETE' }), params: { params: { id } } };
+  return { req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/portal-access`, { method: 'DELETE' }), params: { params: { id } } };
 }
 
 describe('GET /api/admin/bookings/[id]/portal-access', () => {

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockProcessSnapshot } = vi.hoisted(() => ({
@@ -20,7 +20,7 @@ import { POST } from '@/app/api/admin/leads/[id]/snapshot/route';
 
 function makePostReq(id: string, body: Record<string, unknown>) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/leads/${id}/snapshot`, {
+    req: new AdminRequest(`http://localhost/api/admin/leads/${id}/snapshot`, {
       method: 'POST',
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },
@@ -80,7 +80,7 @@ describe('POST /api/admin/leads/[id]/snapshot', () => {
   });
 
   it('rebutja body buit', async () => {
-    const req = new NextRequest('http://localhost/api/admin/leads/lead-1/snapshot', {
+    const req = new AdminRequest('http://localhost/api/admin/leads/lead-1/snapshot', {
       method: 'POST',
     });
     const res = await POST(req, { params: { id: 'lead-1' } });

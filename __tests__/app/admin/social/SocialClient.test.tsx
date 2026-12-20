@@ -3,6 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SocialPostStatus } from '@/lib/constants';
 import SocialClient from '@/app/admin/social/SocialClient';
 
+// #976 removed the visible strip. Check the decision data separately from the rendered UI.
+const { decisions } = vi.hoisted(() => ({ decisions: vi.fn() }));
+vi.mock('@/app/admin/components/OwnerControlStrip', async importOriginal => ({
+  ...await importOriginal<typeof import('@/app/admin/components/OwnerControlStrip')>(),
+  OwnerControlStrip: (props: unknown) => { decisions(props); return null; },
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
@@ -58,7 +65,7 @@ describe('SocialClient', () => {
     expect(screen.getByText('Repetir el format que porta leads i revisar conversió guanyada')).toBeInTheDocument();
     expect(screen.getByText('9 leads Instagram · 2 guanyats')).toBeInTheDocument();
     expect(screen.getByText('2 guanyats · 22% conversió')).toBeInTheDocument();
-    expect(screen.getByText(/3 publicades en 30 dies · consistència 67% · Instagram: 9 leads, 2 guanyats/)).toBeInTheDocument();
+    expect(decisions.mock.calls.at(-1)![0].system.items.join(" ")).toMatch(/3 publicades en 30 dies · consistència 67% · Instagram: 9 leads, 2 guanyats/);
   });
 
   it('eleva el següent pas quan el calendari social esta aturat', () => {
@@ -74,8 +81,8 @@ describe('SocialClient', () => {
 
     expect(screen.getByText('Aturat')).toBeInTheDocument();
     expect(screen.getByText('Cap publicació publicada en els últims 30 dies.')).toBeInTheDocument();
-    expect(screen.getByText('Publicar una peça real abans de generar més idees')).toBeInTheDocument();
-    expect(screen.getByText(/Instagram sense leads atribuïts/)).toBeInTheDocument();
+    expect(JSON.stringify(decisions.mock.calls.at(-1)![0])).toContain('Publicar una peça real abans de generar més idees');
+    expect(decisions.mock.calls.at(-1)![0].system.items.join(" ")).toMatch(/Instagram sense leads atribuïts/);
     expect(screen.getByText('Calendari sense pols públic')).toBeInTheDocument();
   });
 });

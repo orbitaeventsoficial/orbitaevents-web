@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockSendBulkComposeSegment } = vi.hoisted(() => ({
@@ -29,12 +29,12 @@ describe('POST /api/admin/emails/send-bulk', () => {
 
   it('rebutja sense auth', async () => {
     mockRequireAuth.mockReturnValueOnce(new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }));
-    const req = new NextRequest('http://localhost/api/admin/emails/send-bulk', { method: 'POST' });
+    const req = new AdminRequest('http://localhost/api/admin/emails/send-bulk', { method: 'POST' });
     expect((await POST(req)).status).toBe(401);
   });
 
   it('executa l’enviament bulk i retorna summary', async () => {
-    const req = new NextRequest('http://localhost/api/admin/emails/send-bulk', {
+    const req = new AdminRequest('http://localhost/api/admin/emails/send-bulk', {
       method: 'POST',
       body: JSON.stringify({
         segmentKey: 'customers-weddings-2025',
@@ -64,7 +64,7 @@ describe('POST /api/admin/emails/send-bulk', () => {
       status: 404,
       error: 'Segment no trobat',
     });
-    const req = new NextRequest('http://localhost/api/admin/emails/send-bulk', {
+    const req = new AdminRequest('http://localhost/api/admin/emails/send-bulk', {
       method: 'POST',
       body: JSON.stringify({
         segmentKey: 'missing',

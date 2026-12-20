@@ -20,7 +20,8 @@ vi.mock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 vi.mock('@/lib/logger', () => ({
   log: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }));
-vi.mock('@/lib/constants', () => ({
+vi.mock('@/lib/constants', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/lib/constants')>(),
   formatCurrency: (v: number) => `${v.toFixed(2)} €`,
 }));
 

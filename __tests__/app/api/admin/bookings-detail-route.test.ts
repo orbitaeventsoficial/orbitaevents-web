@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockRequirePermission, mockGetBookingDetail, mockUpdateBooking, mockDeleteBooking, mockDispatchAutoTrigger } = vi.hoisted(() => ({
@@ -33,14 +33,14 @@ import { GET, PATCH, DELETE } from '@/app/api/admin/bookings/[id]/route';
 
 function makeGetRequest(id = 'book-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}`),
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}`),
     params: { params: { id } },
   };
 }
 
 function makePatchRequest(id: string, body: Record<string, unknown>) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}`, {
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },
@@ -51,7 +51,7 @@ function makePatchRequest(id: string, body: Record<string, unknown>) {
 
 function makeDeleteRequest(id = 'book-1') {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}`, { method: 'DELETE' }),
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}`, { method: 'DELETE' }),
     params: { params: { id } },
   };
 }

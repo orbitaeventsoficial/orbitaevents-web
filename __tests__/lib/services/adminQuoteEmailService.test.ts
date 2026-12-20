@@ -80,7 +80,7 @@ vi.mock('@/lib/utils/normalize', () => ({
   normalizePhone: (p: string) => p.replace(/\s/g, ''),
 }));
 vi.mock('@/app/config/site-config', () => ({
-  SITE_CONFIG: { business: { email: 'admin@orbita.com' }, web: { url: 'https://test.orbita.events' } },
+  SITE_CONFIG: { business: { phone: '+34000000000', email: 'admin@orbita.com' }, web: { url: 'https://test.orbita.events' } },
 }));
 
 import { sendAdminQuoteEmail } from '@/lib/services/adminQuoteEmailService';

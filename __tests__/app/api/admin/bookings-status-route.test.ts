@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { AdminRequest } from '@/__tests__/helpers/adminRequest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockRequireAuth, mockRequirePermission, mockChangeStatus } = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ import { PATCH } from '@/app/api/admin/bookings/[id]/status/route';
 
 function makePatchReq(id: string, body: Record<string, unknown>) {
   return {
-    req: new NextRequest(`http://localhost/api/admin/bookings/${id}/status`, {
+    req: new AdminRequest(`http://localhost/api/admin/bookings/${id}/status`, {
       method: 'PATCH', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
     }),
     params: { params: { id } },

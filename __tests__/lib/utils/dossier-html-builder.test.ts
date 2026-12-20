@@ -175,10 +175,11 @@ describe('buildDossierHtml', () => {
     expect(html).toContain('info@orbitaevents.com');
   });
 
-  it('numera els serveis des de 01', () => {
+  it('conserva l’ordre dels serveis sense numeració decorativa', () => {
     const html = build(client, [productWithTrams, productWithDjOptions]);
-    expect(html).toContain('class="fitxa-num">01<');
-    expect(html).toContain('class="fitxa-num">02<');
+    expect(html).not.toContain('class="fitxa-num"');
+    const names = Array.from(html.matchAll(/<h3 class="fitxa-nom">([^<]+)<\/h3>/g), match => match[1]);
+    expect(names).toEqual([productWithTrams.nom, productWithDjOptions.nom]);
   });
 
   it('obre amb la portada carbon i el nom del client, amb logo o sense', () => {
